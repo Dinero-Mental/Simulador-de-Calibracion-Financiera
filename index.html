@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Calibración Financiera — Dinero Mental</title>
+  <meta name="description" content="Herramienta interactiva gratuita y 100% privada de Dinero Mental para comprobar si su sensación económica encaja con sus números reales." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #0D1B2A;
+      --bg-card: #15263B;
+      --bg-card-elevated: #1B304A;
+      --border-subtle: #243B55;
+      --text-paper: #F5F0E8;
+      --text-muted: #A8B5C4;
+      --accent-amber: #F5A623;
+      --accent-coral: #E8001D;
+      --accent-emerald: #2ECC71;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-night);
+      color: var(--text-paper);
+      font-family: 'Rubik', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Estilos personalizados para sliders táctiles */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #0D1B2A;
+      border: 1px solid #243B55;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #F5A623;
+      border: 3px solid #0D1B2A;
+      box-shadow: 0 0 0 2px #F5A623, 0 4px 12px rgba(245, 166, 35, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover,
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 3px #F5A623, 0 6px 18px rgba(245, 166, 35, 0.65);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #F5A623;
+      border: 3px solid #0D1B2A;
+      box-shadow: 0 0 0 2px #F5A623, 0 4px 12px rgba(245, 166, 35, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    /* Animación suave de aparición entre pasos */
+    .step-fade {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Pulso del punto en el cuadrante SVG */
+    @keyframes pulseRing {
+      0% {
+        r: 9;
+        opacity: 0.85;
+      }
+      100% {
+        r: 22;
+        opacity: 0;
+      }
+    }
+
+    .pulse-circle {
+      animation: pulseRing 2s infinite cubic-bezier(0.24, 0, 0.38, 1);
+    }
+
+    /* Ocultar flechas de input number */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#F5A623] selection:text-[#0D1B2A]">
+
+  <!-- CABECERA OFICIAL DINERO MENTAL -->
+  <header class="border-b border-[#243B55] bg-[#0D1B2A]/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Emblema gafas rojas huecas #E8001D -->
+        <div class="w-10 h-10 rounded-xl bg-[#15263B] border border-[#243B55] flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="26" height="12" viewBox="0 0 52 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="19" height="18" rx="4" stroke="#E8001D" stroke-width="3.5"/>
+            <rect x="31" y="2" width="19" height="18" rx="4" stroke="#E8001D" stroke-width="3.5"/>
+            <path d="M21 8H31" stroke="#E8001D" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-wide text-sm sm:text-base text-[#F5F0E8] uppercase">Dinero Mental</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#15263B] border border-[#243B55] text-[#F5A623]">V16</span>
+          </div>
+          <p class="text-xs text-[#A8B5C4] hidden sm:block">Simulador de Calibración Financiera</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs text-[#A8B5C4] bg-[#15263B] px-3 py-1.5 rounded-full border border-[#243B55]">
+        <svg class="w-3.5 h-3.5 text-[#F5A623] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <span>100 % privado · Sin registro</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ENCABEZADO DEL SIMULADOR + INDICADOR DE PROGRESO -->
+    <section class="mb-7">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-[#F5F0E8] leading-tight">
+        Simulador de Calibración Financiera
+      </h1>
+      <p class="text-sm sm:text-base text-[#A8B5C4] mt-2 max-w-2xl leading-relaxed">
+        Compruebe en dos minutos si su sensación de ir justo responde a sus números reales o si su báscula mental está midiendo con el miedo y la comparación.
+      </p>
+
+      <!-- Barra de pasos -->
+      <div class="mt-5 grid grid-cols-3 gap-2 sm:gap-3" role="navigation" aria-label="Progreso del simulador">
+        <button id="nav-step-1" type="button" onclick="goToStep(1)" class="text-left p-2.5 sm:p-3 rounded-xl border transition-all bg-[#15263B] border-[#F5A623]">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#F5A623]">Paso 1</div>
+          <div class="text-xs sm:text-sm font-semibold text-[#F5F0E8] truncate">Su sensación</div>
+        </button>
+        <button id="nav-step-2" type="button" onclick="goToStep(2)" class="text-left p-2.5 sm:p-3 rounded-xl border transition-all bg-[#15263B]/50 border-[#243B55] opacity-70">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#A8B5C4]">Paso 2</div>
+          <div class="text-xs sm:text-sm font-semibold text-[#F5F0E8] truncate">Sus 3 números</div>
+        </button>
+        <button id="nav-step-3" type="button" onclick="goToStep(3)" class="text-left p-2.5 sm:p-3 rounded-xl border transition-all bg-[#15263B]/50 border-[#243B55] opacity-70">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#A8B5C4]">Paso 3</div>
+          <div class="text-xs sm:text-sm font-semibold text-[#F5F0E8] truncate">Calibración</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PASO 1: ANCLAJE SUBJETIVO A CIEGAS                        -->
+    <!-- ========================================================= -->
+    <section id="step-1" class="step-fade bg-[#15263B] border border-[#243B55] rounded-2xl p-5 sm:p-8 shadow-xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0D1B2A] border border-[#243B55] text-xs font-medium text-[#F5A623] mb-4">
+        <span>Paso 1 de 3 · Antes de mirar sus cifras</span>
+      </div>
+
+      <h2 class="text-xl sm:text-2xl font-bold text-[#F5F0E8] leading-snug">
+        ¿Qué grado de tranquilidad siente hoy con su dinero?
+      </h2>
+      <p class="text-sm text-[#A8B5C4] mt-2 leading-relaxed">
+        Responda con total honestidad, como cuando abre la aplicación del banco un domingo por la tarde. Todavía no vamos a hacer cuentas.
+      </p>
+
+      <!-- Tarjeta dinámica de puntuación subjetiva -->
+      <div class="mt-7 bg-[#0D1B2A] border border-[#243B55] rounded-2xl p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-[#A8B5C4] font-semibold block">Su termómetro emocional</span>
+            <p id="s1-label-text" class="text-base sm:text-lg font-bold text-[#F5A623] mt-1">
+              Sensación mixta, voy tirando pero sin relajarme
+            </p>
+          </div>
+          <div class="self-start sm:self-center flex items-baseline gap-1 bg-[#15263B] border border-[#243B55] px-4 py-2 rounded-xl shrink-0">
+            <span id="s1-score-display" class="text-3xl font-extrabold text-[#F5F0E8]">5</span>
+            <span class="text-sm font-medium text-[#A8B5C4]">/ 10</span>
+          </div>
+        </div>
+
+        <div class="py-2">
+          <input
+            id="s1-slider"
+            type="range"
+            min="1"
+            max="10"
+            step="1"
+            value="5"
+            aria-label="Grado de tranquilidad financiera del 1 al 10"
+          />
+          <div class="flex justify-between text-[11px] sm:text-xs text-[#A8B5C4] mt-2.5 font-medium">
+            <span>1 · Agobio constante</span>
+            <span class="hidden sm:inline">5 · Voy tirando</span>
+            <span>10 · Calma total</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-xs text-[#A8B5C4]">
+          Este valor quedará fijado como referencia para compararlo con sus números reales.
+        </p>
+        <button
+          type="button"
+          onclick="lockFeelingAndGoStep2()"
+          class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#F5A623] hover:bg-[#e59615] active:scale-[0.99] text-[#0D1B2A] font-bold text-sm sm:text-base transition-all shadow-lg shadow-[#F5A623]/20 cursor-pointer"
+        >
+          Fijar mi sensación y pasar a los números →
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PASO 2: SUS 3 NÚMEROS EN FRÍO                             -->
+    <!-- ========================================================= -->
+    <section id="step-2" class="hidden step-fade bg-[#15263B] border border-[#243B55] rounded-2xl p-5 sm:p-8 shadow-xl">
+      <!-- Distintivo de sensación bloqueada -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-[#243B55]">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[#0D1B2A] border border-[#F5A623]/50">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#F5A623]"></span>
+          <span class="text-xs sm:text-sm font-semibold text-[#F5F0E8]">
+            Sensación registrada: <strong id="s2-locked-badge" class="text-[#F5A623]">5/10</strong>
+          </span>
+        </div>
+        <button
+          type="button"
+          onclick="goToStep(1)"
+          class="text-xs font-medium text-[#A8B5C4] hover:text-[#F5A623] underline underline-offset-4 transition-colors cursor-pointer py-1"
+        >
+          ← Cambiar mi sensación
+        </button>
+      </div>
+
+      <h2 class="text-xl sm:text-2xl font-bold text-[#F5F0E8]">
+        Ahora miremos sus tres referencias en frío
+      </h2>
+      <p class="text-sm text-[#A8B5C4] mt-1.5 leading-relaxed">
+        No necesita cifras exactas al céntimo. Use cantidades redondeadas que reflejen su mes habitual.
+      </p>
+
+      <div class="mt-6 space-y-6">
+        <!-- Input A: Ingresos netos -->
+        <div class="bg-[#0D1B2A] border border-[#243B55] rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <label for="input-income" class="block text-sm sm:text-base font-bold text-[#F5F0E8]">
+                1. Ingresos netos mensuales en casa (€)
+              </label>
+              <span class="text-xs text-[#A8B5C4]">Lo que entra realmente en su cuenta cada mes tras impuestos.</span>
+            </div>
+            <div class="flex items-center bg-[#15263B] border border-[#243B55] focus-within:border-[#F5A623] rounded-xl px-3 py-2 w-36 shrink-0">
+              <input
+                id="input-income"
+                type="number"
+                min="0"
+                max="50000"
+                step="50"
+                value="2100"
+                class="bg-transparent text-right font-bold text-lg text-[#F5F0E8] w-full focus:outline-none"
+              />
+              <span class="text-[#F5A623] font-bold ml-1.5">€</span>
+            </div>
+          </div>
+          <input id="slider-income" type="range" min="600" max="8000" step="50" value="2100" aria-label="Deslizador de ingresos netos mensuales" />
+          <div class="flex justify-between text-[11px] text-[#A8B5C4] mt-1.5">
+            <span>600 €</span>
+            <span>4.000 €</span>
+            <span>8.000 €</span>
+          </div>
+        </div>
+
+        <!-- Input B: Compromisos fijos -->
+        <div class="bg-[#0D1B2A] border border-[#243B55] rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <label for="input-fixed" class="block text-sm sm:text-base font-bold text-[#F5F0E8]">
+                2. Compromisos fijos mensuales (€)
+              </label>
+              <span class="text-xs text-[#A8B5C4]">Vivienda, suministros, cesta básica, transporte y cuotas de deuda firmadas.</span>
+            </div>
+            <div class="flex items-center bg-[#15263B] border border-[#243B55] focus-within:border-[#F5A623] rounded-xl px-3 py-2 w-36 shrink-0">
+              <input
+                id="input-fixed"
+                type="number"
+                min="0"
+                max="50000"
+                step="50"
+                value="1250"
+                class="bg-transparent text-right font-bold text-lg text-[#F5F0E8] w-full focus:outline-none"
+              />
+              <span class="text-[#F5A623] font-bold ml-1.5">€</span>
+            </div>
+          </div>
+          <input id="slider-fixed" type="range" min="300" max="6000" step="50" value="1250" aria-label="Deslizador de compromisos fijos mensuales" />
+          <div class="flex justify-between text-[11px] text-[#A8B5C4] mt-1.5">
+            <span>300 €</span>
+            <span>3.000 €</span>
+            <span>6.000 €</span>
+          </div>
+        </div>
+
+        <!-- Input C: Ahorro líquido -->
+        <div class="bg-[#0D1B2A] border border-[#243B55] rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <label for="input-savings" class="block text-sm sm:text-base font-bold text-[#F5F0E8]">
+                3. Ahorro líquido disponible hoy (€)
+              </label>
+              <span class="text-xs text-[#A8B5C4]">Dinero accesible al instante (sin contar vivienda ni inversiones bloqueadas).</span>
+            </div>
+            <div class="flex items-center bg-[#15263B] border border-[#243B55] focus-within:border-[#F5A623] rounded-xl px-3 py-2 w-36 shrink-0">
+              <input
+                id="input-savings"
+                type="number"
+                min="0"
+                max="1000000"
+                step="100"
+                value="4500"
+                class="bg-transparent text-right font-bold text-lg text-[#F5F0E8] w-full focus:outline-none"
+              />
+              <span class="text-[#F5A623] font-bold ml-1.5">€</span>
+            </div>
+          </div>
+          <input id="slider-savings" type="range" min="0" max="100000" step="250" value="4500" aria-label="Deslizador de ahorro líquido disponible" />
+          <div class="flex justify-between text-[11px] text-[#A8B5C4] mt-1.5">
+            <span>0 €</span>
+            <span>25.000 €</span>
+            <span>100.000 €</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <button
+          type="button"
+          onclick="goToStep(1)"
+          class="w-full sm:w-auto px-5 py-3 rounded-xl border border-[#243B55] hover:border-[#A8B5C4] text-sm font-medium text-[#A8B5C4] hover:text-[#F5F0E8] transition-colors cursor-pointer"
+        >
+          ← Volver al paso 1
+        </button>
+        <button
+          type="button"
+          onclick="goToStep(3)"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#F5A623] hover:bg-[#e59615] active:scale-[0.99] text-[#0D1B2A] font-bold text-sm sm:text-base transition-all shadow-lg shadow-[#F5A623]/20 cursor-pointer"
+        >
+          Calibrar mi báscula financiera →
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PASO 3: FOTOGRAFÍA DE CALIBRACIÓN (EN VIVO)               -->
+    <!-- ========================================================= -->
+    <section id="step-3" class="hidden step-fade space-y-6">
+
+      <!-- Barra superior de ajuste rápido en vivo -->
+      <div class="bg-[#15263B] border border-[#243B55] rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#F5A623]">Ajuste rápido en vivo · Mueva cifras y observe el mapa</span>
+          <button
+            type="button"
+            onclick="resetDefaults()"
+            class="text-xs text-[#A8B5C4] hover:text-[#F5F0E8] underline underline-offset-4 cursor-pointer"
+          >
+            Restablecer ejemplo
+          </button>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-[#0D1B2A] border border-[#243B55] rounded-xl p-3">
+            <label for="live-feeling" class="block text-[11px] text-[#A8B5C4] font-medium">Tranquilidad (1-10)</label>
+            <div class="flex items-center justify-between mt-1">
+              <input id="live-feeling" type="number" min="1" max="10" step="1" value="5" class="bg-transparent font-bold text-base text-[#F5A623] w-14 focus:outline-none" />
+              <span class="text-xs text-[#A8B5C4]">/ 10</span>
+            </div>
+          </div>
+          <div class="bg-[#0D1B2A] border border-[#243B55] rounded-xl p-3">
+            <label for="live-income" class="block text-[11px] text-[#A8B5C4] font-medium">Ingresos netos</label>
+            <div class="flex items-center justify-between mt-1">
+              <input id="live-income" type="number" min="0" max="50000" step="50" value="2100" class="bg-transparent font-bold text-base text-[#F5F0E8] w-24 focus:outline-none" />
+              <span class="text-xs text-[#F5A623] font-bold">€</span>
+            </div>
+          </div>
+          <div class="bg-[#0D1B2A] border border-[#243B55] rounded-xl p-3">
+            <label for="live-fixed" class="block text-[11px] text-[#A8B5C4] font-medium">Compromisos fijos</label>
+            <div class="flex items-center justify-between mt-1">
+              <input id="live-fixed" type="number" min="0" max="50000" step="50" value="1250" class="bg-transparent font-bold text-base text-[#F5F0E8] w-24 focus:outline-none" />
+              <span class="text-xs text-[#F5A623] font-bold">€</span>
+            </div>
+          </div>
+          <div class="bg-[#0D1B2A] border border-[#243B55] rounded-xl p-3">
+            <label for="live-savings" class="block text-[11px] text-[#A8B5C4] font-medium">Ahorro líquido</label>
+            <div class="flex items-center justify-between mt-1">
+              <input id="live-savings" type="number" min="0" max="1000000" step="100" value="4500" class="bg-transparent font-bold text-base text-[#F5F0E8] w-24 focus:outline-none" />
+              <span class="text-xs text-[#F5A623] font-bold">€</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TARJETA 1: MAPA VISUAL DE CALIBRACIÓN (4 CUADRANTES) -->
+      <div class="bg-[#15263B] border border-[#243B55] rounded-2xl p-5 sm:p-7 shadow-xl">
+        <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-center">
+          <!-- Gráfico SVG de 4 Cuadrantes -->
+          <div class="w-full lg:w-1/2">
+            <div class="bg-[#0D1B2A] border border-[#243B55] rounded-2xl p-3 sm:p-4">
+              <svg id="quadrant-svg" viewBox="0 0 360 320" class="w-full h-auto block" role="img" aria-label="Mapa visual de calibración financiera en 4 cuadrantes">
+                <!-- Fondos de cuadrantes -->
+                <!-- Q1: Arriba-Izquierda (Punto ciego de confianza: Tranquilidad alta, Solidez baja) -->
+                <rect id="q-rect-blindspot" x="42" y="20" width="148" height="125" rx="8" fill="#15263B" opacity="0.55" />
+                <!-- Q2: Arriba-Derecha (Báscula equilibrada: Tranquilidad alta, Solidez alta) -->
+                <rect id="q-rect-balanced" x="194" y="20" width="148" height="125" rx="8" fill="#15263B" opacity="0.55" />
+                <!-- Q3: Abajo-Izquierda (Falta de oxígeno real: Tranquilidad baja, Solidez baja) -->
+                <rect id="q-rect-asphyxia" x="42" y="149" width="148" height="125" rx="8" fill="#15263B" opacity="0.55" />
+                <!-- Q4: Abajo-Derecha (Dismorfia de escasez: Tranquilidad baja, Solidez alta) -->
+                <rect id="q-rect-dysmorphia" x="194" y="149" width="148" height="125" rx="8" fill="#15263B" opacity="0.55" />
+
+                <!-- Ejes centrales divisorios -->
+                <line x1="192" y1="18" x2="192" y2="276" stroke="#243B55" stroke-width="1.5" stroke-dasharray="4 4" />
+                <line x1="40" y1="147" x2="344" y2="147" stroke="#243B55" stroke-width="1.5" stroke-dasharray="4 4" />
+
+                <!-- Etiquetas internas de cada cuadrante -->
+                <text x="116" y="42" text-anchor="middle" fill="#A8B5C4" font-size="9.5" font-weight="600">PUNTO CIEGO</text>
+                <text x="116" y="54" text-anchor="middle" fill="#A8B5C4" font-size="8.5">Calma sin margen</text>
+
+                <text x="268" y="42" text-anchor="middle" fill="#A8B5C4" font-size="9.5" font-weight="600">BIEN CALIBRADA</text>
+                <text x="268" y="54" text-anchor="middle" fill="#A8B5C4" font-size="8.5">Realidad y calma</text>
+
+                <text x="116" y="250" text-anchor="middle" fill="#A8B5C4" font-size="9.5" font-weight="600">FALTA DE OXÍGENO</text>
+                <text x="116" y="262" text-anchor="middle" fill="#A8B5C4" font-size="8.5">Presión real de margen</text>
+
+                <text x="268" y="250" text-anchor="middle" fill="#A8B5C4" font-size="9.5" font-weight="600">PESA DE MENOS</text>
+                <text x="268" y="262" text-anchor="middle" fill="#A8B5C4" font-size="8.5">Dismorfia de escasez</text>
+
+                <!-- Etiqueta Eje Y (Vertical) -->
+                <text x="14" y="147" text-anchor="middle" fill="#A8B5C4" font-size="10" font-weight="600" transform="rotate(-90 14 147)">
+                  Tranquilidad percibida (1 → 10)
+                </text>
+
+                <!-- Etiquetas Eje X (Horizontal) -->
+                <text x="44" y="294" text-anchor="start" fill="#A8B5C4" font-size="9.5" font-weight="500">← Margen estrecho</text>
+                <text x="340" y="294" text-anchor="end" fill="#A8B5C4" font-size="9.5" font-weight="500">Margen holgado →</text>
+                <text x="192" y="311" text-anchor="middle" fill="#F5F0E8" font-size="10" font-weight="600">Solidez objetiva de liquidez y margen</text>
+
+                <!-- Marcador del usuario -->
+                <circle id="user-pulse" cx="192" cy="147" r="14" fill="#F5A623" class="pulse-circle" />
+                <circle id="user-dot" cx="192" cy="147" r="7.5" fill="#F5A623" stroke="#0D1B2A" stroke-width="2.5" />
+                <g id="user-tag" transform="translate(192, 128)">
+                  <rect x="-26" y="-12" width="52" height="18" rx="5" fill="#F5A623" />
+                  <text x="0" y="0.5" text-anchor="middle" fill="#0D1B2A" font-size="9.5" font-weight="800">USTED</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Lectura narrativa del cuadrante activo -->
+          <div class="w-full lg:w-1/2 space-y-4">
+            <div id="quadrant-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-[#F5A623]/15 text-[#F5A623] border border-[#F5A623]/40">
+              Lectura de su báscula
+            </div>
+            <h2 id="quadrant-title" class="text-xl sm:text-2xl font-extrabold text-[#F5F0E8] leading-snug">
+              Su báscula pesa de menos (Dismorfia de escasez)
+            </h2>
+            <p id="quadrant-desc" class="text-sm sm:text-base text-[#F5F0E8]/90 leading-relaxed">
+              Sus números muestran un margen mensual razonable y un colchón de respiración real, pero su nivel de angustia sigue alto.
+            </p>
+            <div id="quadrant-advice-box" class="bg-[#0D1B2A] border-l-4 border-[#F5A623] rounded-r-xl p-4 text-xs sm:text-sm text-[#A8B5C4] leading-relaxed">
+              Recuerde la Trampa 1 y la Trampa 2 del vídeo: comparar su contabilidad completa con el escaparate ajeno o convertir su ahorro en un museo intocable impide que la tranquilidad llegue a su casa.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TARJETA 2: SUS 3 INDICADORES OBJETIVOS -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Indicador 1: Colchón de respiración -->
+        <div class="bg-[#15263B] border border-[#243B55] rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#A8B5C4]">1. Colchón de respiración</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="metric-cushion-months" class="text-3xl font-extrabold text-[#F5F0E8]">3,6 meses</span>
+            </div>
+            <p id="metric-cushion-days" class="text-xs text-[#F5A623] font-medium mt-1">
+              Equivalente a ~108 días de gastos fijos cubiertos
+            </p>
+          </div>
+          <div class="mt-4">
+            <div class="w-full h-2.5 bg-[#0D1B2A] rounded-full overflow-hidden border border-[#243B55]">
+              <div id="bar-cushion" class="h-full bg-[#F5A623] rounded-full transition-all duration-300" style="width: 60%;"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-[#A8B5C4] mt-1.5">
+              <span>0 meses</span>
+              <span>3 meses</span>
+              <span>6+ meses</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indicador 2: Peso de compromisos fijos y margen -->
+        <div class="bg-[#15263B] border border-[#243B55] rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#A8B5C4]">2. Sueldo comprometido</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="metric-fixed-pct" class="text-3xl font-extrabold text-[#F5F0E8]">59,5 %</span>
+            </div>
+            <p id="metric-margin-euros" class="text-xs font-semibold text-[#F5A623] mt-1">
+              +850 €/mes de margen libre tras fijos
+            </p>
+          </div>
+          <div class="mt-4">
+            <div class="w-full h-2.5 bg-[#0D1B2A] rounded-full overflow-hidden border border-[#243B55]">
+              <div id="bar-fixed" class="h-full bg-[#F5A623] rounded-full transition-all duration-300" style="width: 59.5%;"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-[#A8B5C4] mt-1.5">
+              <span>0 % fijos</span>
+              <span>50 %</span>
+              <span>100 %</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indicador 3: Brecha Percepción vs. Realidad -->
+        <div class="bg-[#15263B] border border-[#243B55] rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#A8B5C4]">3. Percepción vs. Números</span>
+            <div class="mt-3 space-y-2.5">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-[#A8B5C4]">Lo que siente su cabeza</span>
+                  <span id="metric-subj-score" class="font-bold text-[#F5F0E8]">5,0 / 10</span>
+                </div>
+                <div class="w-full h-2 bg-[#0D1B2A] rounded-full overflow-hidden">
+                  <div id="bar-subj" class="h-full bg-[#F5F0E8] rounded-full transition-all duration-300" style="width: 50%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-[#A8B5C4]">Solidez de sus números</span>
+                  <span id="metric-obj-score" class="font-bold text-[#F5A623]">6,4 / 10</span>
+                </div>
+                <div class="w-full h-2 bg-[#0D1B2A] rounded-full overflow-hidden">
+                  <div id="bar-obj" class="h-full bg-[#F5A623] rounded-full transition-all duration-300" style="width: 64%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p id="metric-gap-note" class="text-[11px] text-[#A8B5C4] mt-3 pt-2 border-t border-[#243B55]">
+            Diferencia: su percepción está 1,4 puntos por debajo de sus cifras.
+          </p>
+        </div>
+      </div>
+
+      <!-- TARJETA 3: SU UMBRAL DE SUFICIENCIA PARA ESTE AÑO -->
+      <div class="bg-[#15263B] border border-[#243B55] rounded-2xl p-5 sm:p-6">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-[#0D1B2A] border border-[#243B55] flex items-center justify-center text-[#F5A623] font-bold text-sm shrink-0 mt-0.5">
+            3ª
+          </div>
+          <div class="w-full">
+            <label for="sufficiency-goal" class="block text-base sm:text-lg font-bold text-[#F5F0E8]">
+              Fije por escrito su «Umbral de Suficiencia» para este año
+            </label>
+            <p class="text-xs sm:text-sm text-[#A8B5C4] mt-1 leading-relaxed">
+              Si no marca un punto de llegada hoy, su cabeza volverá a mover la portería cuando lo alcance. Escriba qué colchón o margen mensual significa para usted estar razonablemente tranquilo este año:
+            </p>
+            <input
+              id="sufficiency-goal"
+              type="text"
+              maxlength="140"
+              placeholder="Ej.: Reunir 4 meses de colchón de respiración y dejar de mirar el saldo los domingos."
+              class="mt-3 w-full bg-[#0D1B2A] border border-[#243B55] focus:border-[#F5A623] rounded-xl px-4 py-3 text-sm text-[#F5F0E8] placeholder-[#A8B5C4]/50 focus:outline-none transition-colors"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- TARJETA 4: COMPARTIR FOTOGRAFÍA (100 % ANÓNIMA) -->
+      <div class="bg-[#15263B] border border-[#243B55] rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-[#F5F0E8]">
+              Compartir mi fotografía de calibración
+            </h3>
+            <p class="text-xs text-[#A8B5C4] mt-0.5">
+              Útil para enviárselo por WhatsApp a su pareja y hablar de dinero con datos en frío, o para guardarlo en sus Notas.
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer bg-[#0D1B2A] border border-[#243B55] px-3.5 py-2 rounded-xl shrink-0">
+            <input
+              id="hide-euros-toggle"
+              type="checkbox"
+              checked
+              class="w-4 h-4 accent-[#F5A623] rounded cursor-pointer"
+            />
+            <span class="text-xs font-medium text-[#F5F0E8]">Ocultar cifras exactas en euros (€)</span>
+          </label>
+        </div>
+
+        <!-- Caja de vista previa del texto compartible -->
+        <div class="bg-[#0D1B2A] border border-[#243B55] rounded-xl p-4">
+          <pre id="share-preview" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#F5F0E8]/90 leading-relaxed m-0"></pre>
+        </div>
+
+        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span id="copy-feedback" class="text-xs font-semibold text-[#F5A623] opacity-0 transition-opacity duration-200" role="status" aria-live="polite">
+            ✓ ¡Fotografía copiada al portapapeles! Lista para pegar en WhatsApp o Notas.
+          </span>
+          <button
+            type="button"
+            onclick="copyShareSummary()"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#F5A623] hover:bg-[#e59615] active:scale-[0.99] text-[#0D1B2A] font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#F5A623]/15"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span>Copiar fotografía para compartir</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- NOTA DE HONESTIDAD EXPLÍCITA -->
+      <div class="bg-[#0D1B2A] border border-[#243B55] rounded-2xl p-4 sm:p-5 text-xs text-[#A8B5C4] leading-relaxed">
+        <strong class="text-[#F5F0E8]">Nota de honestidad:</strong> Este simulador ofrece una primera fotografía orientativa de su liquidez inmediata y de su margen mensual habitual frente a su percepción subjetiva. No constituye asesoramiento financiero ni un diagnóstico médico o clínico, y no incorpora variables como la estabilidad de su empleo, el endeudamiento total a largo plazo o gastos variables extraordinarios. Todos los cálculos se realizan exclusivamente en su dispositivo sin almacenar ningún dato.
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA OFICIAL -->
+  <footer class="border-t border-[#243B55] bg-[#0D1B2A] mt-10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A8B5C4]">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-[#F5F0E8]">Dinero Mental</span>
+        <span>·</span>
+        <span>Entienda su mente. Mejore su dinero.</span>
+      </div>
+      <a
+        href="https://www.youtube.com/channel/UCDoMZYf0Yi2cjOVjdfO94tw"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#15263B] border border-[#243B55] hover:border-[#F5A623] text-[#F5F0E8] font-medium transition-colors"
+      >
+        <svg class="w-4 h-4 text-[#E8001D]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+        </svg>
+        <span>Ver vídeos en YouTube (Dinero Mental)</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- LÓGICA DE CÁLCULO, INTERACCIÓN Y COPIADO -->
+  <script>
+    // Estado central de la aplicación
+    const state = {
+      currentStep: 1,
+      feeling: 5,
+      income: 2100,
+      fixed: 1250,
+      savings: 4500,
+      goal: ''
+    };
+
+    // Etiquetas descriptivas para el Paso 1 (1 a 10)
+    const feelingDescriptions = {
+      1: 'Agobio constante, siento que no llego',
+      2: 'Agobio constante, siento que no llego',
+      3: 'Inquietud frecuente, mirando el saldo con tensión',
+      4: 'Inquietud frecuente, mirando el saldo con tensión',
+      5: 'Sensación mixta, voy tirando pero sin relajarme',
+      6: 'Sensación mixta, voy tirando pero sin relajarme',
+      7: 'Tranquilidad razonable, aunque con algunas dudas',
+      8: 'Tranquilidad razonable, aunque con algunas dudas',
+      9: 'Calma total, siento que tengo el control',
+      10: 'Calma total, siento que tengo el control'
+    };
+
+    // Formateador de números en español
+    function formatNumber(val, decimals = 0) {
+      return new Intl.NumberFormat('es-ES', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(val);
+    }
+
+    // Navegación entre pasos
+    function goToStep(step) {
+      state.currentStep = step;
+
+      const s1 = document.getElementById('step-1');
+      const s2 = document.getElementById('step-2');
+      const s3 = document.getElementById('step-3');
+
+      s1.classList.add('hidden');
+      s2.classList.add('hidden');
+      s3.classList.add('hidden');
+
+      if (step === 1) {
+        s1.classList.remove('hidden');
+      } else if (step === 2) {
+        document.getElementById('s2-locked-badge').textContent = `${state.feeling}/10`;
+        s2.classList.remove('hidden');
+      } else if (step === 3) {
+        syncLiveInputs();
+        updateCalculations();
+        s3.classList.remove('hidden');
+      }
+
+      updateStepNavUI(step);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStepNavUI(activeStep) {
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`nav-step-${i}`);
+        const label = btn.querySelector('div:first-child');
+        if (i === activeStep) {
+          btn.className = 'text-left p-2.5 sm:p-3 rounded-xl border transition-all bg-[#15263B] border-[#F5A623] opacity-100';
+          label.className = 'text-[11px] font-bold uppercase tracking-wider text-[#F5A623]';
+        } else if (i < activeStep) {
+          btn.className = 'text-left p-2.5 sm:p-3 rounded-xl border transition-all bg-[#15263B] border-[#243B55] opacity-95 cursor-pointer hover:border-[#F5A623]/60';
+          label.className = 'text-[11px] font-bold uppercase tracking-wider text-[#F5A623]/80';
+        } else {
+          btn.className = 'text-left p-2.5 sm:p-3 rounded-xl border transition-all bg-[#15263B]/50 border-[#243B55] opacity-70 cursor-pointer';
+          label.className = 'text-[11px] font-bold uppercase tracking-wider text-[#A8B5C4]';
+        }
+      }
+    }
+
+    function lockFeelingAndGoStep2() {
+      const val = parseInt(document.getElementById('s1-slider').value, 10) || 5;
+      state.feeling = Math.min(10, Math.max(1, val));
+      goToStep(2);
+    }
+
+    // Sincronización de controles del Paso 1
+    const s1Slider = document.getElementById('s1-slider');
+    s1Slider.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      state.feeling = val;
+      document.getElementById('s1-score-display').textContent = val;
+      document.getElementById('s1-label-text').textContent = feelingDescriptions[val];
+    });
+
+    // Sincronización bidireccional Paso 2 (Inputs <-> Sliders)
+    function bindInputAndSlider(inputId, sliderId, stateKey) {
+      const inputEl = document.getElementById(inputId);
+      const sliderEl = document.getElementById(sliderId);
+
+      inputEl.addEventListener('input', () => {
+        let num = parseFloat(inputEl.value);
+        if (isNaN(num) || num < 0) num = 0;
+        state[stateKey] = num;
+        sliderEl.value = Math.min(parseFloat(sliderEl.max), Math.max(parseFloat(sliderEl.min), num));
+      });
+
+      sliderEl.addEventListener('input', () => {
+        const num = parseFloat(sliderEl.value);
+        state[stateKey] = num;
+        inputEl.value = num;
+      });
+    }
+
+    bindInputAndSlider('input-income', 'slider-income', 'income');
+    bindInputAndSlider('input-fixed', 'slider-fixed', 'fixed');
+    bindInputAndSlider('input-savings', 'slider-savings', 'savings');
+
+    // Sincronización en vivo en Paso 3
+    function syncLiveInputs() {
+      document.getElementById('live-feeling').value = state.feeling;
+      document.getElementById('live-income').value = state.income;
+      document.getElementById('live-fixed').value = state.fixed;
+      document.getElementById('live-savings').value = state.savings;
+    }
+
+    function syncStep2Inputs() {
+      document.getElementById('s1-slider').value = state.feeling;
+      document.getElementById('s1-score-display').textContent = state.feeling;
+      document.getElementById('s1-label-text').textContent = feelingDescriptions[state.feeling];
+
+      document.getElementById('input-income').value = state.income;
+      document.getElementById('slider-income').value = Math.min(8000, Math.max(600, state.income));
+
+      document.getElementById('input-fixed').value = state.fixed;
+      document.getElementById('slider-fixed').value = Math.min(6000, Math.max(300, state.fixed));
+
+      document.getElementById('input-savings').value = state.savings;
+      document.getElementById('slider-savings').value = Math.min(100000, Math.max(0, state.savings));
+    }
+
+    document.getElementById('live-feeling').addEventListener('input', (e) => {
+      let v = parseInt(e.target.value, 10);
+      if (isNaN(v)) return;
+      state.feeling = Math.min(10, Math.max(1, v));
+      syncStep2Inputs();
+      updateCalculations();
+    });
+
+    ['live-income', 'live-fixed', 'live-savings'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        let v = parseFloat(e.target.value);
+        if (isNaN(v) || v < 0) v = 0;
+        if (id === 'live-income') state.income = v;
+        if (id === 'live-fixed') state.fixed = v;
+        if (id === 'live-savings') state.savings = v;
+        syncStep2Inputs();
+        updateCalculations();
+      });
+    });
+
+    document.getElementById('sufficiency-goal').addEventListener('input', (e) => {
+      state.goal = e.target.value.trim();
+      updateSharePreview();
+    });
+
+    document.getElementById('hide-euros-toggle').addEventListener('change', () => {
+      updateSharePreview();
+    });
+
+    function resetDefaults() {
+      state.feeling = 5;
+      state.income = 2100;
+      state.fixed = 1250;
+      state.savings = 4500;
+      syncStep2Inputs();
+      syncLiveInputs();
+      updateCalculations();
+    }
+
+    // Cálculo central de métricas y diagnóstico de calibración
+    let lastComputed = {};
+
+    function updateCalculations() {
+      const income = Math.max(1, state.income);
+      const fixed = Math.max(0, state.fixed);
+      const savings = Math.max(0, state.savings);
+      const feeling = state.feeling;
+
+      // 1. Colchón de respiración en meses y días
+      const effectiveFixed = Math.max(1, fixed);
+      const cushionMonths = savings / effectiveFixed;
+      const cushionDays = Math.round(cushionMonths * 30);
+
+      // 2. Peso de compromisos fijos y margen mensual
+      const fixedPct = (fixed / income) * 100;
+      const marginEuros = state.income - fixed;
+      const marginPct = (marginEuros / income) * 100;
+
+      // 3. Índice objetivo de solidez (escala 1 a 10 para comparar con percepción)
+      // - Componente margen mensual (hasta 5 puntos): 0% margen = 0 pts, >=35% margen = 5 pts
+      const marginScore = Math.max(0, Math.min(5, (marginPct / 35) * 5));
+      // - Componente colchón líquido (hasta 5 puntos): 0 meses = 0 pts, >=6 meses = 5 pts
+      const cushionScore = Math.max(0, Math.min(5, (cushionMonths / 6) * 5));
+      const objectiveScore = Math.max(1, Math.min(10, Number((marginScore + cushionScore).toFixed(1))));
+
+      // Determinar el cuadrante activo
+      // Eje X: Solidez objetiva >= 5.0 es "Margen holgado" (derecha); < 5.0 es "Margen estrecho" (izquierda)
+      // Eje Y: Tranquilidad percibida >= 6 es "Tranquilidad alta" (arriba); <= 5 es "Tranquilidad baja" (abajo)
+      const isSolidRight = objectiveScore >= 5.0;
+      const isCalmTop = feeling >= 6;
+
+      let quadrantKey = '';
+      let profileName = '';
+      let pillText = '';
+      let titleText = '';
+      let descText = '';
+      let adviceText = '';
+      let pillStyle = '';
+
+      if (isSolidRight && !isCalmTop) {
+        // Abajo-Derecha: Dismorfia de escasez (Báscula pesa de menos)
+        quadrantKey = 'dysmorphia';
+        profileName = 'Báscula pesando de menos (Dismorfia de escasez)';
+        pillText = 'Perfil: Báscula pesando de menos';
+        titleText = 'Tiene más suelo firme del que su cabeza le deja sentir';
+        descText = `Cuenta con ${formatNumber(cushionMonths, 1)} meses de colchón de respiración y un margen mensual positivo, pero su nivel de tranquilidad (${feeling}/10) refleja una sensación de escasez que no encaja con sus cifras.`;
+        adviceText = 'Aquí operan la Trampa 1 (mover siempre la portería y compararse con el escaparate ajeno) y la Trampa 2 (miedo a tocar el colchón que tanto le costó reunir). Su reto no es ganar más para empezar a respirar, sino fijar su umbral de suficiencia.';
+        pillStyle = 'bg-[#F5A623]/15 text-[#F5A623] border-[#F5A623]/40';
+      } else if (!isSolidRight && isCalmTop) {
+        // Arriba-Izquierda: Punto ciego de confianza
+        quadrantKey = 'blindspot';
+        profileName = 'Punto ciego de confianza (Calma con poco margen)';
+        pillText = 'Perfil: Punto ciego de confianza';
+        titleText = 'Se siente tranquilo, pero camina con poca red debajo';
+        descText = `Su tranquilidad percibida es alta (${feeling}/10), pero sus compromisos fijos absorben el ${formatNumber(fixedPct, 0)} % de sus ingresos o su colchón líquido cubre solo ${formatNumber(cushionMonths, 1)} meses.`;
+        adviceText = 'Es el contrapunto de la Trampa 3 del vídeo: cuando todo está domiciliado o fraccionado en cuotas cómodas, la alarma interior no salta. Conviene reforzar su colchón de respiración antes de que llegue un imprevisto.';
+        pillStyle = 'bg-[#E8001D]/15 text-[#ff6b7d] border-[#E8001D]/40';
+      } else if (!isSolidRight && !isCalmTop) {
+        // Abajo-Izquierda: Falta de oxígeno financiero real
+        quadrantKey = 'asphyxia';
+        profileName = 'Falta de oxígeno financiero real (Presión estructural)';
+        pillText = 'Perfil: Falta de oxígeno real';
+        titleText = 'Su preocupación no es imaginaria: el margen es estrecho';
+        descText = `Sus compromisos fijos consumen el ${formatNumber(fixedPct, 0)} % de lo que entra cada mes y su colchón líquido cubre ${formatNumber(cushionMonths, 1)} meses. Su inquietud (${feeling}/10) responde a la aritmética real de sus cuentas.`;
+        adviceText = 'Como vimos en el Bloque 1 del vídeo, ningún pensamiento positivo arregla una cuenta que no suma. No se culpe: su prioridad ahora no es psicológica, sino liberar margen fijo paso a paso y construir un primer micro-colchón.';
+        pillStyle = 'bg-[#E8001D]/15 text-[#ff6b7d] border-[#E8001D]/40';
+      } else {
+        // Arriba-Derecha: Báscula bien calibrada
+        quadrantKey = 'balanced';
+        profileName = 'Báscula bien calibrada (Realidad y calma alineadas)';
+        pillText = 'Perfil: Báscula bien calibrada';
+        titleText = 'Su sensación térmica encaja con la temperatura de sus cuentas';
+        descText = `Tiene ${formatNumber(cushionMonths, 1)} meses de colchón de respiración y un ${formatNumber(fixedPct, 0)} % de ingresos comprometidos, y su nivel de tranquilidad (${feeling}/10) refleja con bastante fidelidad ese respaldo.`;
+        adviceText = 'Mantenga esta referencia propia para no dejarse arrastrar por la comparación social ni mover la portería sin motivo. Dele a cada euro un trabajo claro y disfrute de la tranquilidad que ya ha construido.';
+        pillStyle = 'bg-[#2ECC71]/15 text-[#2ECC71] border-[#2ECC71]/40';
+      }
+
+      // Actualizar DOM de narrativa
+      const pillEl = document.getElementById('quadrant-pill');
+      pillEl.textContent = pillText;
+      pillEl.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border ${pillStyle}`;
+
+      document.getElementById('quadrant-title').textContent = titleText;
+      document.getElementById('quadrant-desc').textContent = descText;
+      document.getElementById('quadrant-advice-box').textContent = adviceText;
+
+      // Actualizar Tarjeta 2 (3 indicadores)
+      const displayMonths = cushionMonths > 24 ? '+24 meses' : `${formatNumber(cushionMonths, 1)} meses`;
+      document.getElementById('metric-cushion-months').textContent = displayMonths;
+      document.getElementById('metric-cushion-days').textContent =
+        cushionMonths >= 0.1
+          ? `Equivalente a ~${formatNumber(cushionDays)} días de gastos esenciales cubiertos`
+          : 'Sin colchón líquido disponible hoy';
+
+      const cushionBarPct = Math.min(100, (cushionMonths / 6) * 100);
+      document.getElementById('bar-cushion').style.width = `${cushionBarPct}%`;
+
+      document.getElementById('metric-fixed-pct').textContent = `${formatNumber(fixedPct, 1)} %`;
+      const marginEl = document.getElementById('metric-margin-euros');
+      if (marginEuros >= 0) {
+        marginEl.textContent = `+${formatNumber(marginEuros)} €/mes de margen libre tras fijos`;
+        marginEl.className = 'text-xs font-semibold text-[#F5A623] mt-1';
+      } else {
+        marginEl.textContent = `${formatNumber(marginEuros)} €/mes (sus fijos superan sus ingresos)`;
+        marginEl.className = 'text-xs font-semibold text-[#ff6b7d] mt-1';
+      }
+
+      const fixedBarEl = document.getElementById('bar-fixed');
+      fixedBarEl.style.width = `${Math.min(100, fixedPct)}%`;
+      fixedBarEl.style.backgroundColor = fixedPct > 70 ? '#E8001D' : '#F5A623';
+
+      // Brecha Percepción vs Realidad
+      document.getElementById('metric-subj-score').textContent = `${formatNumber(feeling, 1)} / 10`;
+      document.getElementById('bar-subj').style.width = `${(feeling / 10) * 100}%`;
+
+      document.getElementById('metric-obj-score').textContent = `${formatNumber(objectiveScore, 1)} / 10`;
+      document.getElementById('bar-obj').style.width = `${(objectiveScore / 10) * 100}%`;
+
+      const diff = Number((feeling - objectiveScore).toFixed(1));
+      const gapNoteEl = document.getElementById('metric-gap-note');
+      if (Math.abs(diff) < 0.8) {
+        gapNoteEl.textContent = 'Su percepción y sus números están prácticamente alineados.';
+      } else if (diff < 0) {
+        gapNoteEl.textContent = `Brecha: su percepción está ${formatNumber(Math.abs(diff), 1)} puntos por debajo de sus cifras.`;
+      } else {
+        gapNoteEl.textContent = `Brecha: su percepción está ${formatNumber(diff, 1)} puntos por encima de su respaldo real.`;
+      }
+
+      // Actualizar gráfico SVG de 4 cuadrantes
+      updateQuadrantSVG(objectiveScore, feeling, quadrantKey);
+
+      // Guardar valores para compartir
+      lastComputed = {
+        profileName,
+        cushionMonths,
+        fixedPct,
+        marginEuros,
+        feeling,
+        objectiveScore
+      };
+
+      updateSharePreview();
+    }
+
+    function updateQuadrantSVG(objScore, subjScore, activeKey) {
+      // Coordenadas del área de trazado del SVG:
+      // X: de 46 (objScore = 1) a 338 (objScore = 10) -> centro en 192 (objScore = 5.0)
+      // Y: de 270 (subjScore = 1) a 24 (subjScore = 10) -> centro en 147 (subjScore = 5.5)
+      let x;
+      if (objScore <= 5) {
+        x = 48 + ((objScore - 1) / 4) * (192 - 48);
+      } else {
+        x = 192 + ((objScore - 5) / 5) * (336 - 192);
+      }
+
+      let y;
+      if (subjScore <= 5.5) {
+        y = 268 - ((subjScore - 1) / 4.5) * (268 - 147);
+      } else {
+        y = 147 - ((subjScore - 5.5) / 4.5) * (147 - 26);
+      }
+
+      x = Math.max(52, Math.min(332, x));
+      y = Math.max(30, Math.min(264, y));
+
+      const dot = document.getElementById('user-dot');
+      const pulse = document.getElementById('user-pulse');
+      const tag = document.getElementById('user-tag');
+
+      dot.setAttribute('cx', x.toFixed(1));
+      dot.setAttribute('cy', y.toFixed(1));
+      pulse.setAttribute('cx', x.toFixed(1));
+      pulse.setAttribute('cy', y.toFixed(1));
+
+      // Posicionar etiqueta "USTED" arriba o abajo del punto según espacio
+      const tagY = y < 58 ? y + 22 : y - 16;
+      const tagX = Math.max(72, Math.min(312, x));
+      tag.setAttribute('transform', `translate(${tagX.toFixed(1)}, ${tagY.toFixed(1)})`);
+
+      // Resaltar cuadrante activo
+      const quads = {
+        blindspot: 'q-rect-blindspot',
+        balanced: 'q-rect-balanced',
+        asphyxia: 'q-rect-asphyxia',
+        dysmorphia: 'q-rect-dysmorphia'
+      };
+
+      Object.entries(quads).forEach(([key, rectId]) => {
+        const el = document.getElementById(rectId);
+        if (key === activeKey) {
+          el.setAttribute('fill', '#1E3654');
+          el.setAttribute('stroke', '#F5A623');
+          el.setAttribute('stroke-width', '1.5');
+          el.setAttribute('opacity', '1');
+        } else {
+          el.setAttribute('fill', '#15263B');
+          el.removeAttribute('stroke');
+          el.removeAttribute('stroke-width');
+          el.setAttribute('opacity', '0.45');
+        }
+      });
+    }
+
+    function updateSharePreview() {
+      const hideEuros = document.getElementById('hide-euros-toggle').checked;
+      const { profileName, cushionMonths, fixedPct, marginEuros, feeling, objectiveScore } = lastComputed;
+
+      const lines = [
+        `🧭 Mi Fotografía de Calibración Financiera (Dinero Mental)`,
+        `• Resultado: ${profileName}`,
+        `• Sensación subjetiva vs. Números: ${feeling}/10 frente a ${formatNumber(objectiveScore, 1)}/10`,
+        `• Colchón de respiración: ${formatNumber(cushionMonths, 1)} meses de gastos esenciales`,
+        `• Sueldo comprometido en fijos: ${formatNumber(fixedPct, 0)} %`
+      ];
+
+      if (!hideEuros) {
+        lines.push(`• Detalle mensual: ${formatNumber(state.income)} € ingresos · ${formatNumber(state.fixed)} € fijos · ${marginEuros >= 0 ? '+' : ''}${formatNumber(marginEuros)} € margen · ${formatNumber(state.savings)} € ahorro líquido`);
+      }
+
+      if (state.goal) {
+        lines.push(`• Mi Umbral de Suficiencia este año: «${state.goal}»`);
+      }
+
+      lines.push(`\nPrueba tu propia báscula financiera (gratis y sin registro): https://www.youtube.com/channel/UCDoMZYf0Yi2cjOVjdfO94tw`);
+
+      document.getElementById('share-preview').textContent = lines.join('\n');
+    }
+
+    function copyShareSummary() {
+      const text = document.getElementById('share-preview').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        const feedback = document.getElementById('copy-feedback');
+        feedback.classList.remove('opacity-0');
+        setTimeout(() => {
+          feedback.classList.add('opacity-0');
+        }, 3500);
+      } catch (err) {
+        // Fallback silencioso sin alert()
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCalculations();
+    });
+  </script>
+</body>
+</html>
